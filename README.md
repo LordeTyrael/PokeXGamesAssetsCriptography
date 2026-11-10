@@ -1,35 +1,35 @@
 # PokeXGames — Asset & Cryptography Documentation
 
-PokeXGames is a heavily customized PokeTibia (an OTClient-based Pokémon MMO). As of **18/08/2026**, the game ships **8,615 asset files** inside its `assets/` folder.
+PokeXGames is a heavily customized PokeTibia (an OTClient-based Pokémon MMO). As of **10/11/2026**, the game ships **8,699 asset files** inside its `assets/` folder.
 
 ## 1. The Assets
 
 | Extension | Count | Content |
 |-----------|------:|---------|
-| `.kpng` | 6,265 | Images (UI, sprites, backgrounds) — decrypt to PNG |
-| `.kogg` | 929 | Audio (music, sound effects) — decrypt to Ogg/Vorbis |
-| `.klua` | 354 | Game scripts — decrypt to LuaJIT bytecode |
-| `.klua32` | 354 | 32-bit LuaJIT clones of the `.klua` files |
-| `.klui` | 298 | UI stylesheets — decrypt to OTUI text |
+| `.kpng` | 6,355 | Images (UI, sprites, backgrounds) — decrypt to PNG |
+| `.kogg` | 938 | Audio (music, sound effects) — decrypt to Ogg/Vorbis |
+| `.klua` | 349 | Game scripts — decrypt to LuaJIT bytecode |
+| `.klua32` | 349 | 32-bit LuaJIT clones of the `.klua` files |
+| `.klui` | 295 | UI stylesheets — decrypt to OTUI text |
 | `.kfrag` | 154 | GLSL fragment shaders |
-| `.klmod` | 117 | Module configs — decrypt to OTMod text |
+| `.klmod` | 113 | Module configs — decrypt to OTMod text |
 | `.kttf` | 67 | Fonts — decrypt to TTF/OTF |
-| `.spr` | 41 | Sprite pixel archives (`things0.spr` … `things40.spr`) — 274,256 sprite records |
+| `.spr` | 42 | Sprite pixel archives (`things0.spr` … `things41.spr`) — 278,665 sprite records |
 | `.klpe` | 19 | Per-effect particle configs |
 | `.klfont` | 8 | Font configs — decrypt to OTFont text |
-| `.klml` | 4 | OTML markup |
+| `.klml` | 5 | OTML markup |
 | `.krev` | 1 | Build number |
 | `.kmd` | 1 | Markdown-like text |
 | `.kidx` | 1 | Sprite index (binary) |
 | `.kdat` | 1 | Object definitions — the OTClient `.dat` equivalent |
 | `.png` | 1 | Single unencrypted stray PNG |
-| **Total** | **8,615** | |
+| **Total** | **8,699** | |
 
-There is also a plaintext YAML manifest at `.lam` (in the game root) listing ~8,500 assets with SHA1 hashes (of the encrypted bytes) and timestamps — it is used for version/integrity tracking, not encryption.
+There is also a plaintext YAML manifest at `.lam` (in the game root) listing ~8,650 assets with SHA1 hashes (of the encrypted bytes) and timestamps — it is used for version/integrity tracking, not encryption.
 
 ## 2. They Are Encrypted
 
-Almost every asset is encrypted. The game marks encrypted files by putting a **`.k` in the extension**: `png` → `.kpng`, `ogg` → `.kogg`, `lua` → `.klua`, and so on. The loader (`pxgme.exe`) checks for `.k` in the filename and only then runs the decryption path; the 41 `.spr` archives are the exception — they use their own separate per-sprite encryption layer.
+Almost every asset is encrypted. The game marks encrypted files by putting a **`.k` in the extension**: `png` → `.kpng`, `ogg` → `.kogg`, `lua` → `.klua`, and so on. The loader (`pxgme.exe`) checks for `.k` in the filename and only then runs the decryption path; the 42 `.spr` archives are the exception — they use their own separate per-sprite encryption layer.
 
 
 ## 3. What Cryptography Does PxG Use?
@@ -56,7 +56,7 @@ Note: Salsa20/**8** is the reduced-round variant — most crypto libraries only 
 
 ## 4. The `.spr` Sprite Archives
 
-Sprites live in 41 files (`things0.spr` … `things40.spr`, in `assets/things/`): **274,256 sprite records** as of 18/08/2026. They use their own encryption — **not** the per-file asset scheme.
+Sprites live in 42 files (`things0.spr` … `things41.spr`, in `assets/things/`): **278,665 sprite records** as of 10/11/2026. They use their own encryption — **not** the per-file asset scheme.
 
 **Key:** one global hardcoded 32-byte key, same for every sprite:
 
@@ -80,7 +80,7 @@ Decrypt with Salsa20/8, undo the same length-mod-64 keystream shift as the `.k*`
 
 **Categories:** there is only one sprite archive. Item / Creature / Effect / Missile are groupings of the object records inside `things.kdat`, not separate files.
 
-Verified 18/08/2026: oldest and newest sprites both decrypt to valid PNGs with this exact recipe.
+Verified 10/11/2026: oldest and newest sprites both decrypt to valid PNGs with this exact recipe.
 
 
 ## 5. `things.kdat` — Object Definitions
@@ -111,7 +111,7 @@ sprites:        layers × patternX × patternY × patternZ × animationPhases en
 
 Two gotchas: the sprite count does **not** include `width × height` (one entry per layer/pattern/frame slot), and the category counts at `0x118` are slightly off — the real boundaries have to be corrected by the parser.
 
-As of 18/08/2026: **86,406 objects**, parsed cleanly to end-of-file. Category enum (from `const.klua`): `Item=0, Creature=1, Effect=2, Missile=3`.
+As of 10/11/2026: **88,465 objects**, parsed cleanly to end-of-file. Category enum (from `const.klua`): `Item=0, Creature=1, Effect=2, Missile=3`.
 
 
 ## 6. ObjectBuilder Conversion
@@ -166,7 +166,7 @@ Output format spec:
 
 ## 7. Format Quirks
 
-- **`.kogg`** — after decryption the payload does not start at `OggS`. There's a variable-size Vorbis identification header in front (the game statically links libVorbis). Locate the first real `OggS` page — or rebuild the BOS page from the prefix — or audio players will reject the file.
-- **`.klua`** — decrypts to LuaJIT **bytecode** (`.luac`), not readable Lua source. To get readable code out of them you need a LuaJIT decompiler: [luajit-decompiler-v2](https://github.com/marsinator358/luajit-decompiler-v2). Only two of the 354 are plain text and readable directly: `init-repair.klua` and `modules/terminal/commands.klua`.
+- **`.kogg`** — after decryption the payload starts at `OggS`. On older builds it did not: a variable-size Vorbis identification header sat in front (the game statically links libVorbis), so you had to locate the first real `OggS` page — or rebuild the BOS page from the prefix — or audio players would reject the file.
+- **`.klua`** — decrypts to LuaJIT **bytecode** (`.luac`), not readable Lua source. To get readable code out of them you need a LuaJIT decompiler: [luajit-decompiler-v2](https://github.com/marsinator358/luajit-decompiler-v2). Only one of the 349 is plain text and readable directly: `init-repair.klua`.
 - **`.klua32`** — 32-bit LuaJIT clones of the `.klua` scripts. Same key scheme, same content. Safe to ignore on 64-bit.
 - **`.kidx`** — decrypts fine with the standard scheme, but its purpose is still unknown. Not needed for anything: the category split comes from `things.kdat`, and the sprite lookup vector can be rebuilt from the `.spr` headers alone.
